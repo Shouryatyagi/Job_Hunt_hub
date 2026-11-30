@@ -1,61 +1,138 @@
-# Job Hunt Hub — Personal Job Aggregator
+# Job Hunt Hub – Your Personal Job Search Aggregator
 
-This is a more complete local dashboard, populated with 80 company sources from your uploaded list.
+Job Hunt Hub is a Python-based job discovery and application tracking platform designed to simplify the job search process.
 
-## Main features
-- Central dashboard for company career pages.
-- ATS-aware collection for Greenhouse, Lever, Ashby, SmartRecruiters and Workable public job feeds.
-- Browser-rendered extraction (Playwright) for dynamic pages and generic custom portals.
-- JSON-LD JobPosting extraction where sites publish structured job data.
-- Best-effort fallback extraction for Workday, Eightfold, Oracle Recruiting, Darwinbox, TurboHire and custom portals.
-- SQLite database: preserves jobs between scans and deduplicates by canonical job URL.
-- Configurable role keywords and India preference with a transparent match score.
-- Filters by company, keyword, location and score.
-- Application tracker with statuses and notes.
-- Source health / run history.
-- CSV exports and a daily refresh script.
+Instead of manually visiting dozens of company career pages every day, Job Hunt Hub brings job openings from multiple companies into one centralized dashboard.
 
-## Install on Windows
-1. Install Python 3.10+.
-2. Extract this ZIP to a normal folder (e.g. `C:\JobHuntHub`).
-3. Open Command Prompt in that folder and run:
+### Key Features
 
-```bat
+- **Multi-Company Job Search:** Collect job listings from 80+ company career pages.
+- **Automated Job Extraction:** Fetch publicly accessible job listings using different ATS integrations and browser-based extraction.
+- **Smart Job Filtering:** Search jobs by company, job title, skills and location.
+- **Role Matching:** Prioritize opportunities based on keywords such as Java, Spring Boot, Backend Developer, SDE, Software Engineer and Full Stack Developer.
+- **Duplicate Detection:** Avoid storing the same job multiple times.
+- **Application Tracker:** Track applications using statuses such as New, Saved, Applied, OA, Interview, Rejected and Closed.
+- **Source Health Monitoring:** Check which company career pages are successfully accessible.
+- **CSV Export:** Export collected job openings for further analysis.
+- **Daily Refresh:** Run scheduled scans to discover newly available opportunities.
+
+### Technology Stack
+
+- Python
+- Streamlit
+- Pandas
+- SQLite
+- Playwright
+- BeautifulSoup
+- REST APIs
+
+### Objective
+
+The objective is to reduce manual job searching, save time and make it easier to discover relevant opportunities across multiple companies from a single dashboard.
+# How to Install and Run Job Hunt Hub
+
+Follow these steps to install Job Hunt Hub on your Windows computer.
+
+### Step 1: Download the project
+
+Download the Job Hunt Hub ZIP package and extract it into a folder.
+
+### Step 2: Install Python
+
+1. Visit https://www.python.org/downloads/
+2. Download Python 3.10 or newer.
+3. Run the installer.
+4. Make sure to select **Add Python to PATH**.
+5. Complete the installation.
+
+Verify the installation by opening Command Prompt and running:
+
+```bash
+python --version
+```
+
+### Step 3: Open the project folder
+
+1. Navigate to the extracted Job Hunt Hub folder.
+2. Click the address bar in File Explorer.
+3. Type `cmd` and press Enter.
+
+This opens Command Prompt directly inside the project directory.
+
+### Step 4: Create a virtual environment
+
+Run:
+
+```bash
+python -m venv .venv
+```
+
+Activate it:
+
+```bash
+.venv\Scripts\activate
+```
+
+### Step 5: Install dependencies
+
+Run:
+
+```bash
+pip install -r requirements.txt
+```
+
+Install the Playwright browser:
+
+```bash
+python -m playwright install chromium
+```
+
+### Step 6: Launch Job Hunt Hub
+
+Run:
+
+```bash
+streamlit run app.py
+```
+
+### Step 7: Open the dashboard
+
+Your browser should automatically open the application.
+
+If it doesn't, manually visit:
+
+http://localhost:8501
+
+### Step 8: Start searching
+
+1. Click **Scan all enabled companies**.
+2. Wait for the company career pages to be checked.
+3. Explore the collected job openings.
+4. Filter jobs by company, role, location or match score.
+5. Update your application status.
+6. Export the results as CSV when required.
+
+### Daily Refresh (Optional)
+
+To automate daily job collection, configure Windows Task Scheduler to run:
+
+```bash
+python daily_refresh.py
+```
+
+Use the project's directory as the working directory and the virtual environment's Python executable as the program.
+
+### Important Notes
+
+- An active internet connection is required.
+- Some career websites may restrict automated access.
+- Not every company portal is guaranteed to return job listings.
+- Always verify the job description and eligibility on the official application page.
+- Do not delete the SQLite database if you want to retain your job history and application tracking information.
+
+Quick commands
 python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
 python -m playwright install chromium
 streamlit run app.py
-```
-
-4. Dashboard opens at `http://localhost:8501`.
-5. Click **Scan all enabled companies**.
-
-## Daily automatic refresh (Windows Task Scheduler)
-Create a Basic Task:
-- Trigger: Daily, e.g. 8:00 AM.
-- Program: `C:\JobHuntHub\.venv\Scripts\python.exe`
-- Arguments: `daily_refresh.py`
-- Start in: `C:\JobHuntHub`
-
-The database updates without needing the dashboard open.
-
-## Configure job matching
-In the sidebar, edit comma-separated role/skill keywords. Defaults are Java, Spring Boot, Backend, Software Engineer, SDE, Full Stack and Developer. The score is a heuristic prioritization signal, not a guarantee that the role fits your experience. It looks for early-career phrases and India location signals; read the actual description before applying.
-
-## Company sources
-Edit `data/companies.csv` in Excel or a text editor:
-- `company`: display name
-- `url`: career page URL
-- `enabled`: true/false
-- `notes`: your notes
-
-Blank URLs from the original list are retained as blank and can be filled later.
-
-## Important coverage limitation
-No general-purpose scraper can reliably extract every opening from every career portal. ATS platforms may use private APIs, client-side rendering, geo-specific content, bot protection, pagination or login gates. The app tries known public feeds first and then browser-rendered/structured-data extraction. It reports per-company success/failure so unsupported sources can be given dedicated adapters. It will not bypass CAPTCHA, login, access controls, robots restrictions or site terms. Some sites may return zero even when openings exist; verify directly on the company career page.
-
-## Data files
-- `data/companies.csv`: source list
-- `data/job_hunt_hub.sqlite3`: jobs, status, notes and scan history (created on first run)
-- `data/settings.json`: your preferences
